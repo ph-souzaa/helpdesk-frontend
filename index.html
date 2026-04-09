@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HelpDesk - Gerenciador de Chamados</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h2><i class="fas fa-headset"></i> <span>HelpDesk</span></h2>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="#" data-page="dashboard"><i class="fas fa-chart-pie"></i> <span>Dashboard</span></a></li>
+            <li><a href="#" data-page="chamados"><i class="fas fa-ticket"></i> <span>Chamados</span></a></li>
+            <li><a href="#" data-page="usuarios"><i class="fas fa-users"></i> <span>Usuários</span></a></li>
+            <li><a href="#" data-page="sla"><i class="fas fa-clock"></i> <span>SLA</span></a></li>
+        </ul>
+    </aside>
+
+    <!-- Conteúdo Principal -->
+    <main class="main-content">
+
+        <!-- DASHBOARD -->
+        <div id="section-dashboard" class="section">
+            <div class="page-header">
+                <h1>Dashboard</h1>
+            </div>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-icon total"><i class="fas fa-ticket"></i></div>
+                    <div class="metric-value" id="metric-total">0</div>
+                    <div class="metric-label">Total de Chamados</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon aberto"><i class="fas fa-folder-open"></i></div>
+                    <div class="metric-value" id="metric-abertos">0</div>
+                    <div class="metric-label">Abertos</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon andamento"><i class="fas fa-spinner"></i></div>
+                    <div class="metric-value" id="metric-andamento">0</div>
+                    <div class="metric-label">Em Andamento</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon resolvido"><i class="fas fa-check-circle"></i></div>
+                    <div class="metric-value" id="metric-resolvidos">0</div>
+                    <div class="metric-label">Resolvidos</div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-bar"></i> Chamados por Status</h3>
+                    <div class="chart-body" id="chart-status"></div>
+                </div>
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-bar"></i> Chamados por Prioridade</h3>
+                    <div class="chart-body" id="chart-prioridade"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHAMADOS -->
+        <div id="section-chamados" class="section">
+            <div class="page-header">
+                <h1>Chamados</h1>
+                <button class="btn btn-primary" id="btn-novo-chamado">
+                    <i class="fas fa-plus"></i> Novo Chamado
+                </button>
+            </div>
+            <div class="table-container">
+                <div class="table-header">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="campo-busca" placeholder="Buscar por título ou descrição...">
+                    </div>
+                    <div class="filters">
+                        <select class="filter-select" id="filtro-status">
+                            <option value="">Todos os Status</option>
+                            <option value="aberto">Aberto</option>
+                            <option value="em_andamento">Em Andamento</option>
+                            <option value="resolvido">Resolvido</option>
+                        </select>
+                        <select class="filter-select" id="filtro-prioridade">
+                            <option value="">Todas as Prioridades</option>
+                            <option value="baixa">Baixa</option>
+                            <option value="media">Média</option>
+                            <option value="alta">Alta</option>
+                            <option value="critica">Crítica</option>
+                        </select>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Título</th>
+                            <th>Status</th>
+                            <th>Prioridade</th>
+                            <th>Categoria</th>
+                            <th>SLA</th>
+                            <th>Data</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-chamados"></tbody>
+                </table>
+                <div class="pagination" id="paginacao"></div>
+            </div>
+        </div>
+
+        <!-- USUÁRIOS -->
+        <div id="section-usuarios" class="section">
+            <div class="page-header">
+                <h1>Usuários</h1>
+                <button class="btn btn-primary" onclick="abrirModal('modal-novo-usuario')">
+                    <i class="fas fa-user-plus"></i> Novo Usuário
+                </button>
+            </div>
+            <div class="users-grid" id="lista-usuarios"></div>
+        </div>
+
+        <!-- SLA -->
+        <div id="section-sla" class="section">
+            <div class="page-header">
+                <h1>Configuração de SLA</h1>
+            </div>
+            <div class="sla-description">
+                <p><i class="fas fa-info-circle"></i> Defina o prazo máximo (em horas) para resolução de chamados conforme a prioridade. O SLA é calculado a partir da data de criação do chamado.</p>
+            </div>
+            <div class="sla-config-grid" id="lista-sla"></div>
+        </div>
+
+    </main>
+
+    <!-- Modal: Novo Chamado -->
+    <div class="modal-overlay" id="modal-novo-chamado">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-plus-circle"></i> Novo Chamado</h3>
+                <button class="modal-close" onclick="fecharModal('modal-novo-chamado')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="form-chamado">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="campo-titulo">Título</label>
+                        <input type="text" class="form-control" id="campo-titulo" placeholder="Ex: Computador não liga" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="campo-descricao">Descrição</label>
+                        <textarea class="form-control" id="campo-descricao" placeholder="Descreva o problema detalhadamente..." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="campo-prioridade">Prioridade</label>
+                        <select class="form-control" id="campo-prioridade" required>
+                            <option value="">Selecione...</option>
+                            <option value="baixa">Baixa</option>
+                            <option value="media">Média</option>
+                            <option value="alta">Alta</option>
+                            <option value="critica">Crítica</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="campo-categoria">Categoria</label>
+                        <select class="form-control" id="campo-categoria" required>
+                            <option value="">Carregando...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="campo-usuario">Solicitante</label>
+                        <select class="form-control" id="campo-usuario" required>
+                            <option value="">Carregando...</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="fecharModal('modal-novo-chamado')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Detalhe do Chamado -->
+    <div class="modal-overlay" id="modal-detalhe">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-info-circle"></i> Detalhe do Chamado</h3>
+                <button class="modal-close" onclick="fecharModal('modal-detalhe')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="detalhe-chamado"></div>
+        </div>
+    </div>
+
+    <!-- Modal: Novo Usuário -->
+    <div class="modal-overlay" id="modal-novo-usuario">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-plus"></i> Novo Usuário</h3>
+                <button class="modal-close" onclick="fecharModal('modal-novo-usuario')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="form-usuario">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="campo-nome-usuario">Nome</label>
+                        <input type="text" class="form-control" id="campo-nome-usuario" placeholder="Ex: João Silva" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="campo-email-usuario">Email</label>
+                        <input type="email" class="form-control" id="campo-email-usuario" placeholder="Ex: joao@email.com" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="fecharModal('modal-novo-usuario')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Resolução do Chamado -->
+    <div class="modal-overlay" id="modal-resolucao">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-check-circle"></i> Resolver Chamado</h3>
+                <button class="modal-close" onclick="fecharModal('modal-resolucao')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="form-resolucao">
+                <input type="hidden" id="resolucao-chamado-id">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="campo-resolucao">O que foi feito para resolver?</label>
+                        <textarea class="form-control" id="campo-resolucao" placeholder="Descreva a solução aplicada..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="fecharModal('modal-resolucao')">Cancelar</button>
+                    <button type="submit" class="btn btn-success"><i class="fas fa-check"></i> Resolver</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/chamados.js"></script>
+    <script src="js/app.js"></script>
+
+</body>
+</html>
