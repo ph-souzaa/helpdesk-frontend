@@ -29,7 +29,7 @@ Interface web (SPA) para o sistema de gerenciamento de chamados de suporte. Cons
 ### 1. Clonar o repositório
 
 ```bash
-git clone <url-do-repositorio>
+git clone https://github.com/ph-souzaa/helpdesk-frontend
 cd helpdesk-frontend
 ```
 
